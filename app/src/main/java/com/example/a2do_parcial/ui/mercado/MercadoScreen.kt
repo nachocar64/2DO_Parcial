@@ -53,6 +53,9 @@ fun MercadoScreen(viewModel: MercadoViewModel) {
                 }
                 uiState.error?.let {
                     Text(it, color = MaterialTheme.colorScheme.error)
+                    if (uiState.productos.isNotEmpty() || uiState.tiposCambio.isNotEmpty()) {
+                        Text("Los datos guardados podrían estar desactualizados.")
+                    }
                 }
             }
         }

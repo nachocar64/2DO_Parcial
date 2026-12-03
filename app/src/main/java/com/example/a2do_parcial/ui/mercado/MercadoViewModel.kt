@@ -7,6 +7,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class MercadoViewModel(
@@ -16,39 +17,33 @@ class MercadoViewModel(
     val uiState: StateFlow<MercadoUiState> = _uiState.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            repository.observarProductos().collect { productos ->
+                _uiState.update { it.copy(productos = productos) }
+            }
+        }
+        viewModelScope.launch {
+            repository.observarTiposCambio().collect { tiposCambio ->
+                _uiState.update { it.copy(tiposCambio = tiposCambio) }
+            }
+        }
         cargarDatos()
     }
 
     fun cargarDatos() {
         viewModelScope.launch {
-            val anterior = _uiState.value
-            if (anterior.cargando) return@launch
-            _uiState.value = anterior.copy(cargando = true, error = null)
+            if (_uiState.value.cargando) return@launch
+            _uiState.update { it.copy(cargando = true, error = null) }
 
-            val errores = mutableListOf<String>()
-            val productos = try {
-                repository.obtenerProductos()
+            try {
+                repository.actualizarCache()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                errores.add("No se pudieron cargar los productos.")
-                anterior.productos
+                _uiState.update { it.copy(error = "No se pudieron actualizar los datos.") }
+            } finally {
+                _uiState.update { it.copy(cargando = false) }
             }
-
-            val tiposCambio = try {
-                repository.obtenerTiposCambio()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                errores.add("No se pudieron cargar los tipos de cambio.")
-                anterior.tiposCambio
-            }
-
-            _uiState.value = MercadoUiState(
-                productos = productos,
-                tiposCambio = tiposCambio,
-                error = errores.joinToString(" ").ifEmpty { null },
-            )
         }
     }
 }

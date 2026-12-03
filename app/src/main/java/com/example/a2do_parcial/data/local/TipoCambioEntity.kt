@@ -3,7 +3,7 @@ package com.example.a2do_parcial.data.local
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "TIPOS_CAMBIO")
+@Entity(tableName = "tipos_cambio")
 data class TipoCambioEntity(
     @PrimaryKey val monedaDestino: String,
     val monedaBase: String,
