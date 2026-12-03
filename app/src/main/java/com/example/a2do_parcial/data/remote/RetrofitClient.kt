@@ -14,7 +14,7 @@ object RetrofitClient {
         createRetrofit("https://dummyjson.com/").create(DummyJsonApiService::class.java)
     }
     val frankfurterApiService: FrankfurterApiService by lazy {
-        createRetrofit("https://api.frankfurter.dev/").create(FrankfurterApiService::class.java)
+        createRetrofit("https://api.frankfurter.dev/v2/").create(FrankfurterApiService::class.java)
     }
     val jsonPlaceholderApiService: JsonPlaceholderApiService by lazy {
         createRetrofit("https://jsonplaceholder.typicode.com/")

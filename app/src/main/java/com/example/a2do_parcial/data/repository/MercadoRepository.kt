@@ -3,6 +3,9 @@ package com.example.a2do_parcial.data.repository
 import com.example.a2do_parcial.data.local.ProductoDao
 import com.example.a2do_parcial.data.local.TipoCambioDao
 import com.example.a2do_parcial.data.mapper.LocalMapper
+import com.example.a2do_parcial.data.mapper.ProductoMapper
+import com.example.a2do_parcial.data.mapper.TipoCambioMapper
+import com.example.a2do_parcial.data.remote.RetrofitClient
 import com.example.a2do_parcial.data.remote.dummyjson.DummyJsonApiService
 import com.example.a2do_parcial.data.remote.frankfurter.FrankfurterApiService
 import com.example.a2do_parcial.model.Producto
@@ -12,16 +15,18 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 class MercadoRepository(
-    private val productosApi: DummyJsonApiService,
-    private val tiposCambioApi: FrankfurterApiService,
-    private val productoDao: ProductoDao?,
-    private val tipoCambioDao: TipoCambioDao?,
+    private val productosApi: DummyJsonApiService = RetrofitClient.dummyJsonApiService,
+    private val tiposCambioApi: FrankfurterApiService = RetrofitClient.frankfurterApiService,
+    private val productoDao: ProductoDao? = null,
+    private val tipoCambioDao: TipoCambioDao? = null,
 ) {
     suspend fun obtenerProductos(): List<Producto> =
-        TODO("Integrar la consulta de productos y ProductoMapper")
+        productosApi.obtenerProductos().products.map(ProductoMapper::aModelo)
 
     suspend fun obtenerTiposCambio(): List<TipoCambio> =
-        TODO("Integrar la consulta de tipos de cambio y TipoCambioMapper")
+        tiposCambioApi.obtenerTiposCambio()
+            .map(TipoCambioMapper::aModelo)
+            .filter { it.monedaBase == "USD" && (it.monedaDestino == "EUR" || it.monedaDestino == "BOB") }
 
     fun observarProductos(): Flow<List<Producto>> =
         productoDao?.observarTodos()?.map { it.map(LocalMapper::aModeloProducto) }

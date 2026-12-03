@@ -1,17 +1,20 @@
 package com.example.a2do_parcial.data.repository
 
+import com.example.a2do_parcial.data.mapper.ProductoMapper
+import com.example.a2do_parcial.data.mapper.PublicacionMapper
+import com.example.a2do_parcial.data.remote.RetrofitClient
 import com.example.a2do_parcial.data.remote.dummyjson.DummyJsonApiService
 import com.example.a2do_parcial.data.remote.jsonplaceholder.JsonPlaceholderApiService
 import com.example.a2do_parcial.model.Producto
 import com.example.a2do_parcial.model.Publicacion
 
 class ExploradorRepository(
-    private val productosApi: DummyJsonApiService,
-    private val publicacionesApi: JsonPlaceholderApiService,
+    private val productosApi: DummyJsonApiService = RetrofitClient.dummyJsonApiService,
+    private val publicacionesApi: JsonPlaceholderApiService = RetrofitClient.jsonPlaceholderApiService,
 ) {
     suspend fun obtenerProductos(): List<Producto> =
-        TODO("Integrar la consulta de productos y ProductoMapper")
+        productosApi.obtenerProductos().products.map(ProductoMapper::aModelo)
 
     suspend fun obtenerPublicaciones(): List<Publicacion> =
-        TODO("Integrar la consulta de publicaciones y PublicacionMapper")
+        publicacionesApi.obtenerPublicaciones().map(PublicacionMapper::aModelo)
 }
