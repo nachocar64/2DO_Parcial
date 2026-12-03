@@ -1,0 +1,16 @@
+
+erDiagram
+    PRODUCTOS {
+        INTEGER id PK
+        TEXT nombre
+        REAL precioUsd
+        TEXT categoria
+        TEXT imagenUrl
+    }
+
+    TIPOS_CAMBIO {
+        TEXT monedaDestino PK
+        TEXT monedaBase
+        TEXT fecha
+        REAL tasa
+    }

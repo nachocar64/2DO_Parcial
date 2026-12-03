@@ -1,0 +1,280 @@
+
+classDiagram
+    direction TB
+
+    namespace Remote {
+        class RetrofitClient {
+            <<object>>
+            -clienteHttp: OkHttpClient
+            +dummyJsonApiService: DummyJsonApiService
+            +frankfurterApiService: FrankfurterApiService
+            +jsonPlaceholderApiService: JsonPlaceholderApiService
+            -createRetrofit(baseUrl: String) Retrofit
+        }
+
+        class DummyJsonApiService {
+            <<interface>>
+            +obtenerProductos() ProductResponseDto
+        }
+
+        class FrankfurterApiService {
+            <<interface>>
+            +obtenerTiposCambio() List~RateDto~
+        }
+
+        class JsonPlaceholderApiService {
+            <<interface>>
+            +obtenerPublicaciones() List~PostDto~
+        }
+
+        class ProductResponseDto {
+            <<data class>>
+            +products: List~ProductDto~
+        }
+
+        class ProductDto {
+            <<data class>>
+            +id: Int
+            +title: String
+            +price: Double
+            +category: String
+            +thumbnail: String
+        }
+
+        class RateDto {
+            <<data class>>
+            +date: String
+            +base: String
+            +quote: String
+            +rate: Double
+        }
+
+        class PostDto {
+            <<data class>>
+            +userId: Int
+            +id: Int
+            +title: String
+            +body: String
+        }
+    }
+
+    namespace Model {
+        class Producto {
+            <<data class>>
+            +id: Int
+            +nombre: String
+            +precioUsd: Double
+            +categoria: String
+            +imagenUrl: String
+        }
+
+        class TipoCambio {
+            <<data class>>
+            +fecha: String
+            +monedaBase: String
+            +monedaDestino: String
+            +tasa: Double
+        }
+
+        class Publicacion {
+            <<data class>>
+            +id: Int
+            +usuarioId: Int
+            +titulo: String
+            +contenido: String
+        }
+    }
+
+    namespace Mapper {
+        class ProductoMapper {
+            <<object>>
+            +aModelo(dto: ProductDto) Producto
+        }
+
+        class TipoCambioMapper {
+            <<object>>
+            +aModelo(dto: RateDto) TipoCambio
+        }
+
+        class PublicacionMapper {
+            <<object>>
+            +aModelo(dto: PostDto) Publicacion
+        }
+
+        class LocalMapper {
+            <<object>>
+            +aEntidadProducto(producto: Producto) ProductoEntity
+            +aModeloProducto(entity: ProductoEntity) Producto
+            +aEntidadTipoCambio(tipoCambio: TipoCambio) TipoCambioEntity
+            +aModeloTipoCambio(entity: TipoCambioEntity) TipoCambio
+        }
+    }
+
+    namespace Repository {
+        class MercadoRepository {
+            -productosApi: DummyJsonApiService
+            -tiposCambioApi: FrankfurterApiService
+            -productoDao: ProductoDao?
+            -tipoCambioDao: TipoCambioDao?
+            +obtenerProductos() List~Producto~
+            +obtenerTiposCambio() List~TipoCambio~
+            +observarProductos() Flow~List~Producto~~
+            +observarTiposCambio() Flow~List~TipoCambio~~
+            +actualizarCache() Unit
+        }
+
+        class ExploradorRepository {
+            -productosApi: DummyJsonApiService
+            -publicacionesApi: JsonPlaceholderApiService
+            +obtenerProductos() List~Producto~
+            +obtenerPublicaciones() List~Publicacion~
+        }
+    }
+
+    namespace Local {
+        class ProductoEntity {
+            <<Entity>>
+            +id: Int
+            +nombre: String
+            +precioUsd: Double
+            +categoria: String
+            +imagenUrl: String
+        }
+
+        class TipoCambioEntity {
+            <<Entity>>
+            +monedaDestino: String
+            +monedaBase: String
+            +fecha: String
+            +tasa: Double
+        }
+
+        class ProductoDao {
+            <<interface>>
+            +observarTodos() Flow~List~ProductoEntity~~
+            +insertarTodos(productos: List~ProductoEntity~) Unit
+            +eliminarTodos() Unit
+            +reemplazarTodos(productos: List~ProductoEntity~) Unit
+        }
+
+        class TipoCambioDao {
+            <<interface>>
+            +observarTodos() Flow~List~TipoCambioEntity~~
+            +insertarTodos(tiposCambio: List~TipoCambioEntity~) Unit
+            +eliminarTodos() Unit
+            +reemplazarTodos(tiposCambio: List~TipoCambioEntity~) Unit
+        }
+
+        class MercadoDatabase {
+            <<abstract>>
+            -instancia: MercadoDatabase?
+            +productoDao() ProductoDao
+            +tipoCambioDao() TipoCambioDao
+            +obtener(context: Context) MercadoDatabase
+        }
+    }
+
+    namespace UI {
+        class MercadoUiState {
+            <<data class>>
+            +productos: List~Producto~
+            +tiposCambio: List~TipoCambio~
+            +cargando: Boolean
+            +error: String?
+        }
+
+        class ExploradorUiState {
+            <<data class>>
+            +productos: List~Producto~
+            +publicaciones: List~Publicacion~
+            +cargando: Boolean
+            +error: String?
+        }
+
+        class MercadoViewModel {
+            -repository: MercadoRepository
+            -_uiState: MutableStateFlow~MercadoUiState~
+            +uiState: StateFlow~MercadoUiState~
+            +cargarDatos() Unit
+        }
+
+        class ExploradorViewModel {
+            -repository: ExploradorRepository
+            -_uiState: MutableStateFlow~ExploradorUiState~
+            +uiState: StateFlow~ExploradorUiState~
+            +cargarDatos() Unit
+        }
+
+        class MercadoScreen {
+            <<Composable>>
+        }
+
+        class ExploradorScreen {
+            <<Composable>>
+        }
+
+        class AppNavigation {
+            <<Composable>>
+        }
+
+        class MainActivity
+    }
+
+    RetrofitClient --> DummyJsonApiService
+    RetrofitClient --> FrankfurterApiService
+    RetrofitClient --> JsonPlaceholderApiService
+
+    DummyJsonApiService ..> ProductResponseDto
+    ProductResponseDto "1" *-- "0..*" ProductDto
+    FrankfurterApiService ..> RateDto
+    JsonPlaceholderApiService ..> PostDto
+
+    ProductoMapper ..> ProductDto
+    ProductoMapper ..> Producto
+    TipoCambioMapper ..> RateDto
+    TipoCambioMapper ..> TipoCambio
+    PublicacionMapper ..> PostDto
+    PublicacionMapper ..> Publicacion
+
+    MercadoRepository --> DummyJsonApiService
+    MercadoRepository --> FrankfurterApiService
+    MercadoRepository ..> ProductoMapper
+    MercadoRepository ..> TipoCambioMapper
+    MercadoRepository --> "0..1" ProductoDao
+    MercadoRepository --> "0..1" TipoCambioDao
+    MercadoRepository ..> LocalMapper
+
+    ExploradorRepository --> DummyJsonApiService
+    ExploradorRepository --> JsonPlaceholderApiService
+    ExploradorRepository ..> ProductoMapper
+    ExploradorRepository ..> PublicacionMapper
+
+    ProductoDao ..> ProductoEntity
+    TipoCambioDao ..> TipoCambioEntity
+
+    MercadoDatabase --> ProductoDao
+    MercadoDatabase --> TipoCambioDao
+    MercadoDatabase ..> ProductoEntity
+    MercadoDatabase ..> TipoCambioEntity
+
+    LocalMapper ..> ProductoEntity
+    LocalMapper ..> TipoCambioEntity
+    LocalMapper ..> Producto
+    LocalMapper ..> TipoCambio
+
+    MercadoUiState --> Producto
+    MercadoUiState --> TipoCambio
+    ExploradorUiState --> Producto
+    ExploradorUiState --> Publicacion
+
+    MercadoViewModel --> MercadoRepository
+    MercadoViewModel --> MercadoUiState
+    ExploradorViewModel --> ExploradorRepository
+    ExploradorViewModel --> ExploradorUiState
+
+    MercadoScreen ..> MercadoViewModel
+    ExploradorScreen ..> ExploradorViewModel
+
+    AppNavigation ..> MercadoScreen
+    AppNavigation ..> ExploradorScreen
+    MainActivity ..> AppNavigation
